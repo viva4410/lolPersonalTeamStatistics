@@ -69,3 +69,12 @@ docker run -d --name rift --restart unless-stopped --env-file team.env -p 127.0.
 设置页导出 JSON 保存对局与成员，重新导入按 ID 跳过已有对局，匹配的成员资料会更新。要完整保留设置和来源，停止服务后备份整个 data 目录。前台服务用 Ctrl+C 停止，后台实例可在任务管理器核对监听端口与进程命令后停止。无需开机自启。
 
 英雄头像和背景使用 [Riot Data Dragon](https://developer.riotgames.com/docs/lol#data-dragon) 的官方静态资源，版权归权利人。峡谷兄弟会是个人项目，与 Riot Games 和腾讯无隶属关系，未经其背书。公开发布前请审阅 [Riot 开发者政策](https://developer.riotgames.com/policies/general) 与数据授权范围。
+
+## 26.12.23更新
+改为适配Node20版本
+
+为上线做的代码改动
+- db.mjs：把`node:sqlite` 换成 JSON 快照 + 内存实现，`openDB / ingest / read / update / parseData / validate / repo` 接口签名全部保持不变。首次启动从`data/snapshot.json` 载入，写入落盘到`DB_PATH` （部署时指向临时目录）。
+- server.mjs：演示空间判断改用`store.has()` ；新增`PUBLIC=1` 开关，跳过口令与「仅限本机」校验，便于对外访问。
+- tests/core.test.mjs：唯一的 SQL 断言改为基于`read()` 统计席位，`npm test` 11 项全通过。
+- 新增 data/snapshot.json：从原`team.sqlite` 导出，含 102 场真实对局、80 场模拟对局、9 + 12 位成员及全部逐分钟时间线。
